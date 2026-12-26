@@ -4,19 +4,27 @@
 
 Find an emoji even when you don’t know its name. Try **puppy eyes** for 🥺, **namaste** for 🙏, or paste an emoji to learn its shortcut. Macemo runs offline in your Mac’s menu bar.
 
-[**Download Macemo v0 for macOS**](https://github.com/icode100/macemo/releases/download/v0/Macemo-v0-universal.pkg) · [Release notes and checksum](https://github.com/icode100/macemo/releases/tag/v0)
+[**Download Macemo v0 for macOS (.dmg)**](https://github.com/icode100/macemo/releases/download/v0/Macemo-v0-universal.dmg) · [SHA-256 checksum](https://github.com/icode100/macemo/releases/download/v0/SHA256SUMS.txt) · [Release notes](https://github.com/icode100/macemo/releases/tag/v0) · [Uninstall](#uninstall)
 
 <img src="Previews/Browser.png" width="360" alt="Macemo’s emoji picker and keyword menu"> <img src="Previews/Suggestions.png" width="256" alt="Suggestions for the heart shortcut">
 
 ## Install
 
-Macemo v0 requires **macOS 13 or later**. The universal installer contains both Apple silicon and Intel builds.
+Macemo v0 runs on **macOS 13 or later** on both Apple silicon and Intel.
 
-1. Quit any running copy of Macemo.
-2. Open `Macemo-v0-universal.pkg` and follow the installer. It puts the app in Applications and runs no installation scripts.
-3. Open **Applications → Macemo**. Look for the `:)` symbol in the menu bar or press **Control–Command–E**.
+1. Quit Macemo if it’s already running. Open `Macemo-v0-universal.dmg`.
+2. Drag **Macemo** onto the **Applications** shortcut. If you’re updating, replace the old copy.
+3. Eject the Macemo disk image and open **Applications → Macemo**. Click `:)` in the menu bar or press **Control–Command–E**.
 
-**Signing status** — The installer is unsigned. The app has an ad hoc signature and has not been notarized by Apple. macOS may block installation. You can also [build from source](#build-and-test). To verify your download, place the installer and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt` there.
+The DMG is unsigned. Macemo has an ad hoc signature and Apple hasn’t notarized it. If macOS blocks the app, see [Apple’s guidance](https://support.apple.com/en-in/102445) or [build from source](#build-and-test).
+
+To check the download, save the [checksum file](https://github.com/icode100/macemo/releases/download/v0/SHA256SUMS.txt) next to the DMG and run this in that folder.
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+Look for `Macemo-v0-universal.dmg: OK`. If the check fails, discard the download.
 
 ## Use it
 
@@ -41,6 +49,41 @@ The popup uses the text caret where available and the pointer otherwise. Macemo 
 
 The picker needs no permissions to search or copy. When enabled, autocomplete uses a macOS event tap to detect shortcut boundaries and track the current colon query. It skips macOS secure input and recognized password fields. Focus changes, navigating away, and 12 seconds of inactivity cancel the query. No typed history is saved. Preferences, personal shortcuts, and up to 32 recently used emoji are stored locally. **Clear recent emoji** is in the gear menu. Pausing removes the event tap.
 
+## Uninstall
+
+To keep your shortcuts for a future install, quit Macemo and move **Macemo.app** to Trash. For a full cleanup, follow the steps below. **Clearing preferences permanently erases personal shortcuts, recent emoji, the selected skin tone and settings.**
+
+1. Open the gear menu, turn off **Open at login** if checked, then choose **Quit Macemo**. If the app is already gone, check **System Settings → General → Login Items**.
+2. If you enabled autocomplete, remove Macemo from **System Settings → Privacy & Security → Accessibility**.
+3. Reopen the DMG and double-click [Uninstall Macemo.command](Uninstall%20Macemo.command). Review the listed paths. Type `UNINSTALL` to confirm or press Return to cancel. The script moves matching apps and support files to Trash and clears Macemo preferences for your account. It checks the app’s bundle ID and refuses to run as root.
+4. Eject the DMG. Review Trash before emptying it. You can delete the downloaded DMG and checksum separately.
+
+To preview the cleanup in Terminal without making changes, run this with the DMG mounted.
+
+```sh
+"/Volumes/Macemo/Uninstall Macemo.command" --dry-run
+```
+
+### Manual cleanup and file locations
+
+If you prefer manual removal or macOS blocks the script, follow steps 1 and 2 above. In Finder, press **Shift–Command–G** and paste a path below. Move only the listed Macemo items to Trash. Missing folders are normal.
+
+| Path | What it contains |
+| --- | --- |
+| `/Applications/Macemo.app` or `~/Applications/Macemo.app` | The app and its bundled emoji catalog. If you put it elsewhere, remove that copy manually. |
+| `~/Library/Preferences/app.macemo.Macemo.plist` | Your shortcuts, recent emoji and settings. Clear them with the command below after quitting the app. |
+| `~/Library/Caches/app.macemo.Macemo` | Temporary data, if present. |
+| `~/Library/Saved Application State/app.macemo.Macemo.savedState` | Window state, if macOS saved it. |
+| `~/Library/Application Support/app.macemo.Macemo` | Macemo v0 keeps its catalog in the app. The cleanup script checks this exact folder in case it exists. |
+
+Macemo v0 runs without App Sandbox and creates no app container in `~/Library/Containers`. There’s no need to delete anything there. The script leaves login items, Accessibility permissions and other users’ preferences to macOS.
+
+To clear preferences using Terminal, run this once after quitting Macemo. If the domain doesn’t exist, there are no saved preferences to remove.
+
+```sh
+defaults delete app.macemo.Macemo
+```
+
 ## Build and test
 
 macOS 13 or newer, with Apple’s Command Line Tools. Builds use the host architecture. The app is signed locally with an ad hoc signature by default. Rebuilding or moving it can require granting access again. Set `MACEMO_SIGN_IDENTITY` to use a local signing identity.
@@ -50,7 +93,7 @@ macOS 13 or newer, with Apple’s Command Line Tools. Builds use the host archit
 open build/Macemo.app
 ```
 
-Run `./build.sh` for the app alone. Run `./package.sh` to build both architectures, create the unsigned installer, compare its extracted payload to the original app, and generate the checksum in `build/`. Run `./Tests/preview.sh` in a graphical session to exercise the AppKit picker and a private text editor. It renders test screenshots to `.build/`. These tests do not require Accessibility and do not exercise a live global event tap.
+Run `./build.sh` for the app alone. Run `./package.sh` with Python 3 available to build both architectures and create `build/Macemo-v0-universal.dmg` and `build/SHA256SUMS.txt`. The packaging tool resets file ownership to `root:wheel`, verifies the compressed image and compares its decompressed bytes with the original volume. Run `./Tests/preview.sh` in a graphical session to exercise the AppKit picker and a private text editor. It renders test screenshots to `.build/`. These tests do not require Accessibility and do not exercise a live global event tap.
 
 ## Data and artwork
 
