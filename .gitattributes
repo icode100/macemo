@@ -1,0 +1,5 @@
+# Each catalog line has a final column for optional skin-tone variants.
+Resources/Emoji.tsv text eol=lf whitespace=-blank-at-eol
+*.sh text eol=lf
+*.car binary
+*.icns binary
