@@ -14,7 +14,7 @@ fi
 swiftc "${flags[@]}" -O -whole-module-optimization Sources/*.swift -o .build/Macemo
 mv .build/Macemo "$app/Contents/MacOS/Macemo"
 cp Resources/Info.plist "$app/Contents/"
-cp Resources/{Emoji.tsv,Notices.txt,Assets.car,Macemo.icns} "$app/Contents/Resources/"
+cp LICENSE Resources/{Emoji.tsv,Notices.txt,Assets.car,Macemo.icns} "$app/Contents/Resources/"
 plutil -lint "$app/Contents/Info.plist"
 codesign --force --sign "${MACEMO_SIGN_IDENTITY:--}" --timestamp=none "$app"
 codesign --verify --strict "$app"

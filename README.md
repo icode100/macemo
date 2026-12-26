@@ -71,3 +71,7 @@ swiftc Sources/Artwork.swift Tools/MakeIcon.swift -o .build/make-icon
 iconutil --convert icns --output Resources/Macemo.icns .build/Macemo.iconset
 iconutil --convert icns --output Resources/MacemoDark.icns .build/MacemoDark.iconset
 ```
+
+## License
+
+Macemo is an independent project by [icode100](https://github.com/icode100), released under the [MIT License](LICENSE). The bundled emoji data retains its [third-party licenses](Resources/Notices.txt).
