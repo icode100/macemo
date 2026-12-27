@@ -82,10 +82,6 @@ final class App: NSObject, NSApplicationDelegate {
         }
         autocomplete = Autocomplete(library)
         browser = Browser(library)
-        autocomplete.openStickers = { [weak self] anchor in
-            guard let self, !self.updater.installing else { return }
-            self.browser.show(at: anchor, stickerSearch: true)
-        }
         browser.settingsMenu = { [unowned self] in self.menu() }
         browser.changeTyping = { [unowned self] in self.toggleTyping() }
         browser.didOpen = { [unowned self] in self.autocomplete.suspended = true }
@@ -93,7 +89,6 @@ final class App: NSObject, NSApplicationDelegate {
         hotKey.pressed = { [weak self] in self?.toggleBrowser(fromKeyboard: true) }
         browser.hotKeyActive = hotKey.register()
         updater.beforeShow = { [weak self] in self?.browser.hide() }
-        updater.importing = { [weak self] in self?.browser.importing ?? false }
         updater.availabilityChanged = { [weak self] tag in
             self?.statusItem.button?.toolTip = tag.map { "Macemo · Update available (" + $0 + ")" } ?? "Macemo"
         }
@@ -211,10 +206,6 @@ final class App: NSObject, NSApplicationDelegate {
             show.keyEquivalentModifierMask = [.command, .control]
         }
         menu.addItem(show)
-        menu.addItem(MenuAction("Search stickers") { [weak self] in
-            guard let self, !self.updater.installing else { return }
-            self.browser.show(at: NSRect(origin: NSEvent.mouseLocation, size: .zero), stickerSearch: true)
-        })
         let toggle = browser.status == .enabled ? "Pause autocomplete" :
                      browser.status == .needsAccess ? "Enable autocomplete…" : "Resume autocomplete"
         menu.addItem(MenuAction(toggle) { [weak self] in self?.toggleTyping() })
@@ -247,7 +238,7 @@ final class App: NSObject, NSApplicationDelegate {
             self?.browser.hide()
             NSApp.activate(ignoringOtherApps: true)
             NSApp.orderFrontStandardAboutPanel(options: [.credits: NSAttributedString(
-                string: "Offline emoji, sticker and GIF search.\nUnicode Emoji 17 · CLDR · gemoji · emojilib · emoji-data")])
+                string: "Offline emoji search and shortcuts.\nUnicode Emoji 17 · CLDR · gemoji · emojilib · emoji-data")])
         })
         menu.addItem(MenuAction("Data licenses") {
             if let url = Bundle.main.url(forResource: "Notices", withExtension: "txt") {

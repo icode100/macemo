@@ -81,7 +81,8 @@ import Foundation
         state.reset()
         precondition(state.process(.accept) == .pass)
         type(":s")
-        precondition(state.process(.character(" ")) == .openStickers && state.query == nil && state.results.isEmpty)
+        // A space dismisses the suggestions and passes through to the editor.
+        precondition(state.process(.character(" ")) == .hide && state.query == nil && state.results.isEmpty)
         type("abc:s")
         precondition(state.process(.character(" ")) == .pass)
         type(":s")

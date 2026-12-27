@@ -28,7 +28,13 @@ done
 /bin/bash -n "Uninstall Macemo.command"
 cp -X "Uninstall Macemo.command" "$stage/root/"
 ln -s /Applications "$stage/root/Applications"
-image="Macemo-v1-universal.dmg"
+version="$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")"
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+image="Macemo-v$version-universal.dmg"
 python3 Tools/dmg.py "$stage/root" "$stage/$image"
 (cd "$stage" && shasum -a 256 "$image" > SHA256SUMS.txt && shasum -a 256 -c SHA256SUMS.txt)
-mv "$stage/$image" "$stage/SHA256SUMS.txt" build/
+# Keep each build's checksum beside its own installer.
+output="build/v$version"
+mkdir -p "$output"
+mv "$stage/$image" "$stage/SHA256SUMS.txt" "$output/"
+echo "Built $output/$image"

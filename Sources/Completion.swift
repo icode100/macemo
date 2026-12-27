@@ -4,7 +4,7 @@ import Foundation
 struct Completion {
     enum Key { case character(Character), delete, up, down, accept, escape, other }
     enum Action: Equatable {
-        case pass, show, hide, consume, openStickers
+        case pass, show, hide, consume
         case replace(String, Match)
     }
 
@@ -45,9 +45,6 @@ struct Completion {
             return .pass
         }
         switch key {
-        case .character(" ") where text == "s":
-            reset()
-            return .openStickers
         case .character(":"):
             if results.indices.contains(selection), catalog.isExact(text, match: results[selection]) {
                 return choose(selection)

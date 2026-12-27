@@ -7,8 +7,6 @@ flags=(-swift-version 5 -module-cache-path .build/modules -target "$(uname -m)-a
 if [[ "${1:-}" == "--test" ]]; then
     swiftc "${flags[@]}" -Onone Sources/{Catalog,Completion,Library}.swift Tests/CatalogTests.swift -o .build/catalog-tests
     .build/catalog-tests
-    swiftc "${flags[@]}" -Onone Sources/{Stickers,StickerArt,StickerMotion}.swift Tests/StickerTests.swift -o .build/sticker-tests
-    .build/sticker-tests
     swiftc "${flags[@]}" -Onone Sources/Release.swift Tests/ReleaseTests.swift -o .build/release-tests
     .build/release-tests
     if [[ "$(sw_vers -productVersion | cut -d. -f1)" -ge 26 ]]; then

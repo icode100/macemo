@@ -2,33 +2,33 @@
 
 # Macemo
 
-Find an emoji even when you don’t know its name. Try **puppy eyes** for 🥺, **namaste** for 🙏, or paste an emoji to learn its shortcut. Macemo searches locally in your Mac’s menu bar. Version 1 adds stickers, GIFs and optional [update checks](#checking-for-updates).
+Find an emoji even when you don’t know its name. Try **puppy eyes** for 🥺, **namaste** for 🙏, or paste an emoji to learn its shortcut. Macemo searches locally in your Mac’s menu bar. Use [Check for Updates](#checking-for-updates) to review changes before installing them.
 
-[**Download Macemo v1 for macOS (.dmg)**](https://github.com/icode100/macemo/releases/download/v1/Macemo-v1-universal.dmg) · [SHA-256 checksum](https://github.com/icode100/macemo/releases/download/v1/SHA256SUMS.txt) · [Release notes](https://github.com/icode100/macemo/releases/tag/v1) · [Uninstall](#uninstall)
+[**Download Macemo v1.1.0 for macOS (.dmg)**](https://github.com/icode100/macemo/releases/download/v1.1.0/Macemo-v1.1.0-universal.dmg) · [SHA-256 checksum](https://github.com/icode100/macemo/releases/download/v1.1.0/SHA256SUMS.txt) · [Release notes](https://github.com/icode100/macemo/releases/tag/v1.1.0) · [Uninstall](#uninstall)
 
 <img src="Previews/Browser.png" width="360" alt="Macemo’s emoji picker and keyword menu"> <img src="Previews/Suggestions.png" width="256" alt="Suggestions for the heart shortcut">
 
 ## Install
 
-Macemo v1 runs on **macOS 13 or later** on both Apple silicon and Intel.
+Macemo v1.1.0 runs on **macOS 13 or later** on both Apple silicon and Intel.
 
-1. Quit Macemo if it’s already running. Open `Macemo-v1-universal.dmg`.
+1. Quit Macemo if it’s already running. Open `Macemo-v1.1.0-universal.dmg`.
 2. Drag **Macemo** onto the **Applications** shortcut. If you’re updating, replace the old copy.
 3. Eject the Macemo disk image and open **Applications → Macemo**. Click `:)` in the menu bar or press **Control–Command–E**.
 
 The DMG comes with a detached Macemo release signature. The app is ad hoc signed, without Apple Developer ID signing or notarization. If macOS blocks the app, see [Apple’s guidance](https://support.apple.com/en-in/102445) or [build from source](#build-and-test).
 
-To check the download, save the [checksum file](https://github.com/icode100/macemo/releases/download/v1/SHA256SUMS.txt) next to the DMG and run this in that folder.
+To check the download, save the [checksum file](https://github.com/icode100/macemo/releases/download/v1.1.0/SHA256SUMS.txt) next to the DMG and run this in that folder.
 
 ```sh
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-Look for `Macemo-v1-universal.dmg: OK`. If the check fails, discard the download.
+Look for `Macemo-v1.1.0-universal.dmg: OK`. If the check fails, discard the download.
 
 ### Verify the release signature
 
-Download the [signature](https://github.com/icode100/macemo/releases/download/v1/Macemo-v1-universal.dmg.sig) and [public key](https://github.com/icode100/macemo/releases/download/v1/Macemo-release.pub) alongside the DMG. Verify the public key fingerprint against a trusted copy before using it. The Macemo v0 and v1 fingerprint is `SHA256:of8ZeNLdu7XSNIAkF0kCr7mrkqBohYVfWJxni89rMDY`.
+Download the [signature](https://github.com/icode100/macemo/releases/download/v1.1.0/Macemo-v1.1.0-universal.dmg.sig) and [public key](https://github.com/icode100/macemo/releases/download/v1.1.0/Macemo-release.pub) alongside the DMG. Verify the public key fingerprint against a trusted copy before using it. The Macemo release key fingerprint is `SHA256:of8ZeNLdu7XSNIAkF0kCr7mrkqBohYVfWJxni89rMDY`.
 
 ```sh
 ssh-keygen -lf Macemo-release.pub
@@ -37,7 +37,7 @@ ssh-keygen -lf Macemo-release.pub
 If the fingerprint matches, run the following from that folder in the Mac’s default zsh shell.
 
 ```sh
-ssh-keygen -Y verify -f <(awk 'NR == 1 {print "macemo", $1, $2}' Macemo-release.pub) -I macemo -n macemo-release -s Macemo-v1-universal.dmg.sig < Macemo-v1-universal.dmg
+ssh-keygen -Y verify -f <(awk 'NR == 1 {print "macemo", $1, $2}' Macemo-release.pub) -I macemo -n macemo-release -s Macemo-v1.1.0-universal.dmg.sig < Macemo-v1.1.0-universal.dmg
 ```
 
 Look for a good signature for `macemo` with the trusted fingerprint. Stop if either check fails.
@@ -53,46 +53,15 @@ On first launch, the picker opens in copy mode.
 - **Open from the keyboard** with Control–Command–E when available. With autocomplete on, this inserts the selected emoji into the app that had focus. The menu bar picker always copies.
 - **Pause or quit** via the gear or by right-clicking the menu bar icon. Open at login is optional.
 
-## Stickers and GIFs
-
-Open Macemo and select **Stickers** (⌘2). Return to **Emoji** with ⌘1. The starter pack includes 12 original reactions.
-
-<img src="Previews/Stickers.png" width="320" alt="Light mode sticker picker with twelve original reactions"> <img src="Previews/Stickers-Dark.png" width="320" alt="Dark mode sticker picker with the crying face selected">
-
-- **Import** with **+** or ⌘I. Select PNG, WebP, GIF or short MP4 files and choose a pack or type a new pack name. You can also drop files or paste an image with ⌘V in Stickers. Direct paste and drop use the **My stickers** pack.
-- **Browse GIFs** using the **GIFs** filter. Only the selected animation plays. Reduce Motion in macOS stops automatic previews.
-- **Organize** by right-clicking a sticker or choosing the pencil. Edit the name, pack and keywords. Try searching for `cat love`. Use the heart or Option-click to favorite a sticker. **Packs → Clear recent stickers** resets the recents list.
-- **Share** by clicking a sticker or pressing Return, then paste with ⌘V in an app that accepts images. You can also drag a sticker into a compatible app. Macemo offers a PNG for still stickers and a GIF for animations. The destination app decides whether it accepts images or preserves animation. Macemo never presses Send.
-- **Use a typing shortcut** with autocomplete enabled. In a compatible text field, type `:s` followed by Space, then search for `laugh`. Macemo selects the exact `:s` marker and opens Stickers. Press Return to copy, then ⌘V to replace the selection. Escape dismisses the picker. If the editor can’t verify and select the marker, open Macemo with Control–Command–E and press ⌘2.
-- **Remove** an imported sticker by right-clicking, choosing **Remove…** and confirming. Macemo deletes its own copy and keeps the original file intact.
-
-### Add stickers and GIFs from WhatsApp
-
-Choose **Stickers → From WhatsApp…**. Use whichever option your version of WhatsApp supports.
-
-1. **Copy an image.** If WhatsApp offers an image copy action for a sticker or GIF, copy it, then choose **Paste Image** in the WhatsApp dialog.
-2. **Select files.** Choose **Choose Files or Folder…** and select saved PNG, WebP or GIF files. If an animation was saved as an MP4, select the clip directly to turn it into a silent GIF. The default pack is **WhatsApp**.
-3. **Import a batch.** If you have a [chat export with media](https://faq.whatsapp.com/1180414079177245/), unzip it locally first. Choose the folder containing the WebP and GIF files and review the count before importing. The importer includes every top-level WebP and GIF image, even if unrelated to stickers. Choose individual files for finer control. An export may omit stickers. Keep any export private and remove it when you’re done.
-
-Macemo only uses the images you supply. It skips chat transcripts and nested folders, never opens WhatsApp’s private storage and doesn’t sync with your account. Sharing produces a regular image. Macemo does not register a native WhatsApp sticker pack. Other apps can supply images through the same file, drag and paste options. If copying gives you a still image, import the original animated file instead.
-
-Import up to 256 files per batch and 8 MiB per file. You can add more batches. Macemo removes source metadata and skips identical normalized copies.
-
-| Input | Stored copy |
-| --- | --- |
-| PNG and still WebP up to 4,096 pixels per side | Transparent PNG up to 1,024 pixels on its longest side |
-| GIF or animated WebP up to 180 frames, 2,048 pixels per side and 64 million total pixels | Looping GIF up to 480 pixels on its longest side. GIF conversion may change colors, timing or edge transparency. |
-| MP4 up to 10 seconds, 1,920 pixels per side and 2,073,600 pixels per frame | Silent GIF at about 12 frames per second. Select clips individually. Folder import skips videos. |
-
-Very large animations may exceed the 8 MiB output limit. For privacy, the folder importer skips everything except top-level WebP and GIF files. Clipboard imports also accept TIFF images.
-
 ## Checking for updates
 
-**Macemo v0 users need to install a version with the updater once from a DMG.** The v1 updater requires a writable copy of `Macemo.app` in `/Applications` or `~/Applications`.
+**Upgrading from v1?** Use **Check for Updates…** in the gear menu. Version 1.1.0 returns to an emoji-only picker. It removes sticker and GIF imports, playback and the `:s` + Space shortcut. Previously imported media stays on your Mac. The new picker doesn’t open or modify that library. See [file locations](#manual-cleanup-and-file-locations) to find it.
+
+The updater needs a writable copy of `Macemo.app` in `/Applications` or `~/Applications`. Macemo v0 users need to install from a DMG once to get the updater.
 
 1. Open the gear menu and select **Check for Updates…**. The review window shows your installed version, the latest stable version and that release’s change notes. These come from [Macemo’s GitHub releases](https://github.com/icode100/macemo/releases). A push to a branch alone never triggers an update.
 2. Choose **Later** or close the window to keep your current version. **Check automatically each day** is off by default. Enabling it only checks availability while Macemo runs.
-3. Only **Update & Restart** downloads the selected release, checks the DMG against the bundled release key, verifies the app identity and newer build, then replaces Macemo and reopens it. Your stickers and preferences stay in place. macOS may require Accessibility approval again. If the app’s location prevents replacement, use the release DMG.
+3. Only **Update & Restart** downloads the selected release, checks the DMG against the bundled release key, verifies the app identity and newer build, then replaces Macemo and reopens it. Your preferences and shortcuts stay in place. macOS may require Accessibility approval again. If the app’s location prevents replacement, use the release DMG.
 
 [See an example of the review window](Previews/Update-Example.png) with sample change notes.
 
@@ -110,13 +79,11 @@ The popup uses the text caret where available and the pointer otherwise. Macemo 
 
 The picker needs no permissions to search or copy. When enabled, autocomplete uses a macOS event tap to detect shortcut boundaries and track the current colon query. It skips macOS secure input and recognized password fields. Focus changes, navigating away, and 12 seconds of inactivity cancel the query. No typed history is saved. Preferences, personal shortcuts, and up to 32 recently used emoji are stored locally. **Clear recent emoji** is in the gear menu. Pausing removes the event tap.
 
-Search and import work offline. Update checks contact GitHub for public release information. Confirmed updates also fetch the DMG and signature from GitHub’s release servers. These requests never include search terms, clipboard contents, sticker data or account credentials. Like any web request they expose your connection’s IP address to the service.
-
-Sticker search and import need no Accessibility access. Macemo reads images from the clipboard only on an explicit paste or drop. Copying replaces the current clipboard contents. The local sticker library stores normalized images, names, packs, keywords, favorites and up to 32 recent stickers. Short video conversion uses a private temporary copy that is removed after conversion. Back up the **Stickers** folder while Macemo is closed to keep these across a full uninstall.
+Emoji search and autocomplete work offline. Update checks contact GitHub for public release information. Confirmed updates also fetch the DMG and signature from GitHub’s release servers. These requests never include search terms, clipboard contents or account credentials. Like any web request they expose your connection’s IP address to the service.
 
 ## Uninstall
 
-To keep your shortcuts for a future install, quit Macemo and move **Macemo.app** to Trash. For a full cleanup, follow the steps below. **Clearing preferences permanently erases personal shortcuts, recent emoji, the selected skin tone and settings. A full cleanup also moves the local sticker library to Trash.**
+To keep your shortcuts for a future install, quit Macemo and move **Macemo.app** to Trash. For a full cleanup, follow the steps below. **Clearing preferences permanently erases personal shortcuts, recent emoji, the selected skin tone and settings. A full cleanup also moves any legacy v1 sticker library to Trash.**
 
 1. Open the gear menu, turn off **Open at login** if checked, then choose **Quit Macemo**. If the app is already gone, check **System Settings → General → Login Items**.
 2. If you enabled autocomplete, remove Macemo from **System Settings → Privacy & Security → Accessibility**.
@@ -139,7 +106,7 @@ If you prefer manual removal or macOS blocks the script, follow steps 1 and 2 ab
 | `~/Library/Preferences/app.macemo.Macemo.plist` | Your shortcuts, recent emoji, update check preference and other settings. Clear them with the command below after quitting the app. |
 | `~/Library/Caches/app.macemo.Macemo` | Temporary data, if present. |
 | `~/Library/Saved Application State/app.macemo.Macemo.savedState` | Window state, if macOS saved it. |
-| `~/Library/Application Support/app.macemo.Macemo` | Macemo v1 keeps imported images and sticker settings in the `Stickers/Library.sqlite` database here. The cleanup script includes this folder. Macemo v0 keeps the emoji catalog in the app. |
+| `~/Library/Application Support/app.macemo.Macemo` | The optional v1 library lives in `Stickers/Library.sqlite`. Back up the Stickers folder with Macemo closed if you want to keep it. A full uninstall includes this folder. Version 1.1.0 keeps the emoji catalog in the app. |
 
 Macemo runs without App Sandbox and creates no app container in `~/Library/Containers`. There’s no need to delete anything there. The script leaves login items, Accessibility permissions and other users’ preferences to macOS.
 
@@ -158,11 +125,9 @@ macOS 13 or newer, with Apple’s Command Line Tools. Builds use the host archit
 open build/Macemo.app
 ```
 
-Run `./build.sh` for the app alone. Run `./package.sh` with Python 3 available to build both architectures and create `build/Macemo-v1-universal.dmg` and `build/SHA256SUMS.txt`. The packaging tool resets file ownership to `root:wheel`, verifies the compressed image and compares its decompressed bytes with the original volume. Run `./Tests/preview.sh` in a graphical session to exercise the AppKit picker, private clipboard, local video conversion, update review window and a private text editor. It renders test screenshots to `.build/`. These tests do not require Accessibility and do not exercise a live global event tap.
+Run `./build.sh` for the app alone. Run `./package.sh` with Python 3 available to build both architectures and create `build/v1.1.0/Macemo-v1.1.0-universal.dmg` and `build/v1.1.0/SHA256SUMS.txt`. The packaging tool resets file ownership to `root:wheel`, verifies the compressed image and compares its decompressed bytes with the original volume. Run `./Tests/preview.sh` in a graphical session to exercise the AppKit picker, update review window and a private text editor. It renders test screenshots to `.build/`. These tests do not require Accessibility and do not exercise a live global event tap.
 
 ## Data and artwork
-
-The starter stickers are drawn by [StickerArt.swift](Sources/StickerArt.swift) and distributed with the project under the MIT license. Your imported stickers stay in your local library.
 
 The generated [catalog](Resources/Emoji.tsv) includes 1,923 base entries, 2,030 tone variants, and 21,557 shortcut and keyword mappings. Data comes from [Unicode Emoji 17](https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt), [CLDR 48](https://github.com/unicode-org/cldr/tree/release-48/common/annotations), [gemoji](https://github.com/github/gemoji), [emoji-data](https://github.com/iamcal/emoji-data), [emojilib](https://github.com/muan/emojilib), and a small curated list. See [attributions and licenses](Resources/Notices.txt). This is an independent dictionary. Exact search terms and ranking may differ from Rocket.
 
