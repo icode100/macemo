@@ -8,6 +8,7 @@ final class Autocomplete {
     private let popup: Suggestions
     private var state: Completion
     private var target: TextTarget?
+    var openStickers: ((NSRect) -> Void)?
     private var anchor = NSRect.zero
     private var expiry: Timer?
     var suspended = false { didSet { cancel() } }
@@ -123,6 +124,14 @@ final class Autocomplete {
     private func perform(_ action: Completion.Action) -> Bool {
         switch action {
         case .pass: return false
+        case .openStickers:
+            let destination = target
+            cancel()
+            // Consume Space only after selecting the exact marker for manual paste.
+            guard running, !suspended, let openStickers, let destination,
+                  destination.selectStickerMarker() else { return false }
+            openStickers(anchor)
+            return true
         case .hide, .consume, .show:
             if state.query == nil {
                 target = nil
