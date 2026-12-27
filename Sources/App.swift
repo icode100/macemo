@@ -27,8 +27,10 @@ private final class HotKey {
 }
 
 @main
+@MainActor
 final class App: NSObject, NSApplicationDelegate {
     private let hotKey = HotKey()
+    private let updater = Updater()
     private let defaults = UserDefaults.standard
     private var library: Library!
     private var browser: Browser!
@@ -45,8 +47,16 @@ final class App: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        finishStartup(retries: CommandLine.arguments.contains("--macemo-restarted") ? 50 : 0)
+    }
+
+    private func finishStartup(retries: Int) {
         let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier!)
         if let existing = others.first(where: { $0.processIdentifier != getpid() }) {
+            if retries > 0 {
+                DispatchQueue.main.asyncAfter(deadline: .now()+0.2) { [weak self] in self?.finishStartup(retries: retries-1) }
+                return
+            }
             existing.activate(options: [.activateAllWindows])
             NSApp.terminate(nil)
             return
@@ -72,12 +82,22 @@ final class App: NSObject, NSApplicationDelegate {
         }
         autocomplete = Autocomplete(library)
         browser = Browser(library)
+        autocomplete.openStickers = { [weak self] anchor in
+            guard let self, !self.updater.installing else { return }
+            self.browser.show(at: anchor, stickerSearch: true)
+        }
         browser.settingsMenu = { [unowned self] in self.menu() }
         browser.changeTyping = { [unowned self] in self.toggleTyping() }
         browser.didOpen = { [unowned self] in self.autocomplete.suspended = true }
         browser.didClose = { [unowned self] in self.autocomplete.suspended = false }
         hotKey.pressed = { [weak self] in self?.toggleBrowser(fromKeyboard: true) }
         browser.hotKeyActive = hotKey.register()
+        updater.beforeShow = { [weak self] in self?.browser.hide() }
+        updater.importing = { [weak self] in self?.browser.importing ?? false }
+        updater.availabilityChanged = { [weak self] tag in
+            self?.statusItem.button?.toolTip = tag.map { "Macemo · Update available (" + $0 + ")" } ?? "Macemo"
+        }
+        updater.start()
         refreshTyping()
         if !defaults.bool(forKey: "welcomed") {
             defaults.set(true, forKey: "welcomed")
@@ -88,6 +108,10 @@ final class App: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if browser != nil { showBrowser() }
         return true
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        updater.installing ? .terminateCancel : .terminateNow
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -110,6 +134,7 @@ final class App: NSObject, NSApplicationDelegate {
     }
 
     private func showBrowser(fromKeyboard: Bool = false) {
+        guard !updater.installing else { updater.check(manually: true); return }
         refreshTyping()
         let fallback = NSRect(origin: NSEvent.mouseLocation, size: .zero)
         let anchor = statusItem.button.flatMap { button in
@@ -169,7 +194,7 @@ final class App: NSObject, NSApplicationDelegate {
             permissionTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] timer in
                 if AXIsProcessTrusted() || Date() > deadline {
                     timer.invalidate()
-                    self?.refreshTyping()
+                    Task { @MainActor in self?.refreshTyping() }
                 }
             }
         } else {
@@ -186,6 +211,10 @@ final class App: NSObject, NSApplicationDelegate {
             show.keyEquivalentModifierMask = [.command, .control]
         }
         menu.addItem(show)
+        menu.addItem(MenuAction("Search stickers") { [weak self] in
+            guard let self, !self.updater.installing else { return }
+            self.browser.show(at: NSRect(origin: NSEvent.mouseLocation, size: .zero), stickerSearch: true)
+        })
         let toggle = browser.status == .enabled ? "Pause autocomplete" :
                      browser.status == .needsAccess ? "Enable autocomplete…" : "Resume autocomplete"
         menu.addItem(MenuAction(toggle) { [weak self] in self?.toggleTyping() })
@@ -209,11 +238,16 @@ final class App: NSObject, NSApplicationDelegate {
             })
         }
         menu.addItem(.separator())
+        menu.addItem(MenuAction(updater.menuTitle) { [weak self] in self?.updater.check(manually: true) })
+        menu.addItem(MenuAction("Check automatically each day", checked: updater.automatic) { [weak self] in
+            self?.updater.toggleAutomatic()
+        })
+        menu.addItem(.separator())
         menu.addItem(MenuAction("About Macemo") { [weak self] in
             self?.browser.hide()
             NSApp.activate(ignoringOtherApps: true)
             NSApp.orderFrontStandardAboutPanel(options: [.credits: NSAttributedString(
-                string: "Offline emoji search and shortcuts.\nUnicode Emoji 17 · CLDR · gemoji · emojilib · emoji-data")])
+                string: "Offline emoji, sticker and GIF search.\nUnicode Emoji 17 · CLDR · gemoji · emojilib · emoji-data")])
         })
         menu.addItem(MenuAction("Data licenses") {
             if let url = Bundle.main.url(forResource: "Notices", withExtension: "txt") {

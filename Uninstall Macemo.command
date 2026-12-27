@@ -32,6 +32,7 @@ for item in "$library/Caches/$bundle" "$library/Application Support/$bundle" \
 done
 
 echo "This will erase your Macemo shortcuts, recent emoji and settings."
+echo "The support folder includes any imported stickers and their keywords, packs and favorites."
 echo "Preferences domain: $bundle"
 if (( ${#targets[@]} )); then
     echo "The following items will move to Trash:"
