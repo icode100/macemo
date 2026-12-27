@@ -80,29 +80,6 @@ struct TextTarget {
         return result
     }
 
-    static func stickerRange(for selection: CFRange) -> CFRange? {
-        guard selection.length == 0, selection.location >= 2 else { return nil }
-        return CFRange(location: selection.location-2, length: 2)
-    }
-
-    func selectStickerMarker() -> Bool {
-        guard !isSecure, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return false }
-        let now = TextTarget(pid: pid)
-        guard !now.isSecure, let element, let field = now.element, CFEqual(element, field),
-              let cursor = selection(field), var range = Self.stickerRange(for: cursor),
-              let param = AXValueCreate(.cfRange, &range) else { return false }
-        var value: CFTypeRef?
-        guard AXUIElementCopyParameterizedAttributeValue(field, kAXStringForRangeParameterizedAttribute as CFString,
-                                                         param, &value) == .success,
-              value as? String == ":s", !IsSecureEventInputEnabled(),
-              NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
-              let current = Self.focus(pid), CFEqual(current, field),
-              let check = selection(field), check.location == cursor.location, check.length == 0,
-              !IsSecureEventInputEnabled(), NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
-        else { return false }
-        return AXUIElementSetAttributeValue(field, kAXSelectedTextRangeAttribute as CFString, param) == .success
-    }
-
     @discardableResult
     func insert(_ glyph: String, replacing shortcut: String = "") -> Bool {
         guard !isSecure, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return false }

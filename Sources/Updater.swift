@@ -117,7 +117,6 @@ final class Updater {
     private let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
     private let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
     var beforeShow: (() -> Void)?
-    var importing: (() -> Bool)?
     var availabilityChanged: ((String?) -> Void)?
     var automatic: Bool { defaults.bool(forKey: "checkForUpdates") }
     var menuTitle: String {
@@ -195,7 +194,7 @@ final class Updater {
         }
         let size = ByteCountFormatter.string(fromByteCount: Int64(asset.size), countStyle: .file)
         panel.display(title: "Macemo \(release.tag_name) is available", versions: versions, text: notes,
-            detail: "Update & Restart downloads \(size), verifies the release signature and replaces Macemo. Your sticker library and settings stay in place. macOS may ask you to allow Accessibility again.") { [weak self] in
+            detail: "Update & Restart downloads \(size), verifies the release signature and replaces Macemo. Your shortcuts and settings stay in place. macOS may ask you to allow Accessibility again.") { [weak self] in
             self?.install(release, current: current)
         }
     }
@@ -204,11 +203,6 @@ final class Updater {
         guard manual, !installing, let number = Int(build),
               let key = Bundle.main.url(forResource: "Macemo-release", withExtension: "pub")
         else { failure(UpdateError.verify); return }
-        guard importing?() != true else {
-            panel.display(title: "Import in progress", versions: "Installed  \(version)", text: release.notes,
-                          detail: "Wait for the sticker import to finish, then check again.")
-            return
-        }
         beforeShow?()
         installing = true
         let app = Bundle.main.bundleURL

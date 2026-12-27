@@ -1,5 +1,12 @@
 # Macemo change notes
 
+## v1.1.0 · 1.1.0 · Build 6
+
+- The picker opens directly to emoji search. Sticker and GIF tabs, media imports, MP4 conversion and the `:s` + Space shortcut have been removed.
+- Emoji search, keyword lookup, custom shortcuts, skin tones and recent emoji work as before. Existing preferences carry over.
+- Previously imported media stays in the v1 Application Support folder. Macemo no longer opens or changes that library.
+- Upgrade from v1 with **Check for Updates…** in the gear menu. Review the changes and choose **Update & Restart** to install. Automatic checks remain optional. macOS may ask for Accessibility approval again.
+
 ## v1 · 1.0.0 · Build 5
 
 - Browse 12 original reaction stickers. Search by name, pack or keywords, star favorites, and edit or remove imported items.

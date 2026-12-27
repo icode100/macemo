@@ -4,7 +4,6 @@ private final class BrowserSurface: Surface {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         rounded(NSRect(x: 17, y: 54, width: 370, height: 39), 11, .labelColor.withAlphaComponent(0.055))
-        rounded(NSRect(x: 148, y: 12, width: 157, height: 32), 10, .labelColor.withAlphaComponent(0.06))
         separator(at: 141)
         separator(at: 405)
         separator(at: 475)
@@ -136,13 +135,6 @@ final class Browser: NSObject, NSTextFieldDelegate {
     private let statusAction = ActionButton("")
     private let scroll = NSScrollView()
     private let grid: Grid
-    private let emojiTab = ActionButton("Emoji", help: "Emoji (⌘1)")
-    private let stickersTab = ActionButton("Stickers", help: "Stickers (⌘2)")
-    private let add = ActionButton("", help: "Import stickers, GIFs or short MP4s (⌘I)")
-    private let stickers: StickerPane
-    private var emojiViews = [NSView]()
-    private var stickerMode = false
-    private var closeAfterCopy = false
     private let empty = label("No emoji found", 15, .medium)
     private let emptyHint = label("Try a shorter word or paste an emoji.", 13, color: .secondaryLabelColor)
     private var category = -1
@@ -156,14 +148,12 @@ final class Browser: NSObject, NSTextFieldDelegate {
     var didOpen: (() -> Void)?
     var didClose: (() -> Void)?
     var visible: Bool { panel.isVisible }
-    var importing: Bool { stickers.busy }
     var window: NSWindow { panel }
     var hotKeyActive = false
     var status = TypingStatus.needsAccess { didSet { updateStatus() } }
 
-    init(_ library: Library, store: StickerStore = StickerStore()) {
+    init(_ library: Library) {
         self.library = library
-        stickers = StickerPane(store: store)
         grid = Grid(library)
         super.init()
         panel.handleKey = { [weak self] in self?.handle($0) ?? false }
@@ -176,16 +166,7 @@ final class Browser: NSObject, NSTextFieldDelegate {
         if let descriptor = title.font?.fontDescriptor.withDesign(.rounded) {
             title.font = NSFont(descriptor: descriptor, size: 19)
         }
-        surface.place(title, 52, 15, 91, 26)
-        emojiTab.clicked = { [weak self] in self?.mode(false) }
-        stickersTab.clicked = { [weak self] in self?.mode(true) }
-        emojiTab.font = .systemFont(ofSize: 12, weight: .semibold)
-        stickersTab.font = emojiTab.font
-        surface.place(emojiTab, 151, 15, 71, 26)
-        surface.place(stickersTab, 223, 15, 79, 26)
-        add.image = symbol("plus", 16, .semibold)
-        add.clicked = { [weak self] in self?.stickers.importFiles() }
-        surface.place(add, 316, 11, 34, 34)
+        surface.place(title, 52, 15, 155, 26)
         hand.font = .systemFont(ofSize: 18)
         hand.clicked = { [weak self] in self?.chooseTone() }
         surface.place(hand, 316, 11, 34, 34)
@@ -259,36 +240,14 @@ final class Browser: NSObject, NSTextFieldDelegate {
         surface.place(statusAction, 263, 484, 122, 26)
         shortcutHint.alignment = .right
         surface.place(shortcutHint, 263, 489, 122, 20)
-        emojiViews = surface.subviews.filter { $0.frame.minY >= 96 } + [hand]
-        surface.place(stickers, 0, 96, 404, 422)
-        stickers.clearSearch = { [weak self] in
-            self?.search.stringValue = ""
-            self?.clear.isHidden = true
-            if let self, self.visible { self.panel.makeFirstResponder(self.search) }
-        }
-        stickers.copied = { [weak self] in
-            if let self, self.closeAfterCopy || self.insert != nil { self.hide() }
-        }
-        stickers.showMenu = { [weak self] in self?.show($0, at: $1) }
-        stickers.modal = { [weak self] body in
-            guard let self else { return }
-            self.showingMenu = true
-            self.panel.orderOut(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            body()
-            self.panel.makeKeyAndOrderFront(nil)
-            self.panel.makeFirstResponder(self.search)
-            self.showingMenu = false
-        }
         updateStatus()
     }
 
-    func show(at rect: NSRect, stickerSearch: Bool = false, insert: ((String) -> Void)? = nil) {
+    func show(at rect: NSRect, insert: ((String) -> Void)? = nil) {
         didOpen?()
         self.insert = insert
-        closeAfterCopy = stickerSearch
         anchor = rect
-        mode(stickerSearch)
+        browse(-1)
         panel.position(below: rect, centered: true)
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(search)
@@ -299,31 +258,11 @@ final class Browser: NSObject, NSTextFieldDelegate {
         guard panel.isVisible else { return }
         panel.orderOut(nil)
         insert = nil
-        stickers.close()
         search.stringValue = ""
         didClose?()
     }
 
-    private func mode(_ showStickers: Bool) {
-        pendingReset?.cancel()
-        stickerMode = showStickers
-        for view in emojiViews { view.isHidden = showStickers }
-        stickers.isHidden = !showStickers
-        add.isHidden = !showStickers
-        for button in [emojiTab, stickersTab] {
-            let active = button === (showStickers ? stickersTab : emojiTab)
-            button.darkTitle = active
-            button.fill = active ? .macemoYellow : nil
-            button.setAccessibilityValue(active ? 1 : 0)
-        }
-        search.placeholderString = showStickers ? "Search stickers, GIFs or keywords" : "Search keywords or paste an emoji"
-        search.setAccessibilityLabel(showStickers ? "Search stickers" : "Search emoji")
-        if showStickers { stickers.open() }
-        else { stickers.close(); updateStatus(); browse(-1) }
-    }
-
     private func updateStatus() {
-        guard !stickerMode else { return }
         statusDot.textColor = status == .enabled ? .systemGreen : .systemOrange
         shortcutHint.isHidden = status != .enabled || !hotKeyActive
         statusAction.isHidden = !shortcutHint.isHidden
@@ -353,7 +292,6 @@ final class Browser: NSObject, NSTextFieldDelegate {
         hand.title = "👋" + ["": "", "1": "🏻", "2": "🏼", "3": "🏽", "4": "🏾", "5": "🏿"][library.tone, default: ""]
         let query = search.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
         clear.isHidden = query.isEmpty
-        if stickerMode { stickers.search(query); return }
         for (i, button) in tabButtons.enumerated() {
             let active = query.isEmpty && i == category + 1
             button.fill = active ? .macemoYellow : nil
@@ -428,9 +366,6 @@ final class Browser: NSObject, NSTextFieldDelegate {
             let actions = ["a": "selectAll:", "x": "cut:", "c": "copy:", "v": "paste:", "z": "undo:"]
             if let key = event.charactersIgnoringModifiers?.lowercased() {
                 if key == "w" { hide(); return true }
-                if key == "1" || key == "2" { mode(key == "2"); return true }
-                if stickerMode && key == "i" { stickers.importFiles(); return true }
-                if stickerMode && key == "v" && stickers.paste(.general) { return true }
                 if let action = actions[key] {
                     return search.currentEditor()?.tryToPerform(NSSelectorFromString(action), with: nil) == true
                 }
@@ -438,26 +373,22 @@ final class Browser: NSObject, NSTextFieldDelegate {
             return false
         }
         let delta: Int
-        let columns = stickerMode ? 4 : Grid.columns
         switch event.keyCode {
         case 53: hide(); return true
-        case 36, 76:
-            if stickerMode { stickers.choose() } else { chooseSelected() }
-            return true
+        case 36, 76: chooseSelected(); return true
         case 123, 124:
             if !search.stringValue.isEmpty && !event.modifierFlags.contains(.option),
                let editor = search.currentEditor() {
                 let range = editor.selectedRange
                 if range.length > 0 || range.location < search.stringValue.utf16.count ||
-                    (event.keyCode == 123 && (stickerMode ? stickers.index : grid.selected) == 0) { return false }
+                    (event.keyCode == 123 && grid.selected == 0) { return false }
             }
             delta = event.keyCode == 123 ? -1 : 1
-        case 125: delta = columns
-        case 126: delta = -columns
+        case 125: delta = Grid.columns
+        case 126: delta = -Grid.columns
         case 48: delta = event.modifierFlags.contains(.shift) ? -1 : 1
         default: return false
         }
-        if stickerMode { stickers.move(delta); return true }
         if !grid.matches.isEmpty {
             select(max(0, min(grid.matches.count - 1, grid.selected + delta)))
             grid.showSelected()

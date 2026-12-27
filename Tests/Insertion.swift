@@ -36,10 +36,6 @@ import AppKit
             }
             precondition(editor.string == prefix + glyph + " world", "Insertion for \(shortcut) gave \(editor.string)")
         }
-        let marker = TextTarget.stickerRange(for: CFRange(location: 17, length: 0))
-        precondition(marker?.location == 15 && marker?.length == 2)
-        precondition(TextTarget.stickerRange(for: CFRange(location: 17, length: 1)) == nil)
-        precondition(TextTarget.stickerRange(for: CFRange(location: 1, length: 0)) == nil)
         window.orderOut(nil)
         print("Passed local NSTextView replacement and insertion tests")
     }

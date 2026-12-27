@@ -27,6 +27,25 @@ import Foundation
                                      immutable: locked, assets: []).version() }
         }
 
+        // The v1 updater requires a newer version, a higher build and both matching assets.
+        let metadata = try PropertyListSerialization.propertyList(
+            from: Data(contentsOf: URL(fileURLWithPath: "Resources/Info.plist")), format: nil
+        ) as! [String: Any]
+        let version = metadata["CFBundleShortVersionString"] as! String
+        let build = metadata["CFBundleVersion"] as! String
+        let filename = "Macemo-v1.1.0-universal.dmg"
+        let assets = [filename, filename + ".sig"].map {
+            Release.Asset(name: $0, size: 100, digest: "sha256:" + String(repeating: "0", count: 64))
+        }
+        let candidate = Release(body: "Emoji-only picker", tag_name: "v1.1.0", draft: false,
+                                prerelease: false, immutable: true, assets: assets)
+        let target = try candidate.version()
+        let imageAsset = try candidate.asset(signature: false)
+        let signatureAsset = try candidate.asset(signature: true)
+        precondition(target == AppVersion(version) && target > AppVersion("1")!)
+        precondition(Int(build)! > 5 && metadata["CFBundleIdentifier"] as? String == "app.macemo.Macemo")
+        precondition(imageAsset.name == filename && signatureAsset.name == filename + ".sig")
+
         // Exercise the atomic swap twice using two disposable fixture directories.
         let old = root.appendingPathComponent("Macemo.app")
         let stage = root.appendingPathComponent("stage")
